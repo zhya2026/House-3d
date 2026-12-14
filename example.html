@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>266㎡大平层 3D 装修方案</title>
+<meta name="claude:search" content="一套 266 平方米大平层的交互式 3D 意式装修方案，原书房改成客厅的开放式玄关，另加一间小客厅。可以旋转、缩放按户型图尺寸搭建的模型，在意式极简和意式轻奢两种配色之间切换，点房间查看设计要点，或进入人视角环视室内。类似 3D 户型图、VR 看房和室内设计方案册。">
+<style>
+/* VOICE: calm and exact, like a designer walking a client through a scheme
+   IDEA: an interior-design proposal booklet with a 1:1 model on the table
+   PICTURE: the cut-away 3D model of the flat, edge to edge, in the first screen
+   COLOUR and TYPE: white ground, near-black ink, one vermilion pencil accent; system CJK sans, four sizes
+   LAYOUT: modest title, model with palette switch, room chips, room card; then the room plan table and materials */
+:root{color-scheme:light dark;--bg:#fff;--ink:#1b1a18;--mute:#6d685f;--line:#e7e3dc;--stage:#ebe8e2;--stage0:#f8f7f4;--card:#f6f4f0;--acc:#d4412b;--chip:#fff}
+@supports (color:light-dark(#000,#fff)){:root{--bg:light-dark(#fff,#121212);--ink:light-dark(#1b1a18,#ece9e4);--mute:light-dark(#6d685f,#a8a39a);--line:light-dark(#e7e3dc,#2e2c29);--stage:light-dark(#ebe8e2,#191817);--stage0:light-dark(#f8f7f4,#2a2826);--card:light-dark(#f6f4f0,#1c1b19);--acc:light-dark(#d4412b,#ff6b52);--chip:light-dark(#fff,#262422)}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+h2{font-size:24px;line-height:1.2;margin:0 0 12px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hd{padding:20px max(5vw,16px) 14px}
+.hd .meta{font-size:13px;color:var(--mute);margin:0 0 6px}
+.hd h1{font-size:clamp(28px,6.4vw,44px);line-height:1.08;margin:0 0 10px;text-wrap:balance}
+.hd p.lede{margin:0;max-width:62ch}
+</style>
+<header class="hd wrap">
+  <p class="meta">碧桂园珑悦 · 建面 266㎡ · 南北朝向 · 原 5室2厅3卫，改为 4室3厅3卫</p>
+  <h1>266㎡ 大平层意式装修方案</h1>
+  <p class="lede">按户型图标注尺寸 1:1 建模。这一版改了三处：次卧4北侧（原书房）打开做客厅的开放式玄关，和走廊连通；次卧2改成小客厅，朝走廊开整面玻璃推拉门；全屋换成意式风格，岩板、胡桃木、皮革配低矮家具。</p>
+</header>
+
+<style>
+.viewer{padding:0}
+#stage{position:relative;height:clamp(400px,66vh,620px);background:radial-gradient(120% 90% at 50% 38%,var(--stage0),var(--stage));overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+@media(min-width:1240px){#stage{border-radius:16px}}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;left:0;top:0;pointer-events:auto;border:0;font-size:12px;font-weight:600;line-height:1;padding:6px 9px;border-radius:999px;background:var(--chip);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.2);white-space:nowrap;opacity:.94}
+.lbl.sm{font-size:11px;font-weight:500;padding:5px 7px}
+.lbl.new{box-shadow:0 0 0 2px var(--acc),0 1px 4px rgba(0,0,0,.2)}
+.lbl.on{background:var(--acc);color:#fff;opacity:1}
+.ov{position:absolute;left:10px;right:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;pointer-events:none}
+.ov>*{pointer-events:auto}
+.ov.top{top:10px;justify-content:space-between}
+.pill{display:flex;background:var(--chip);border-radius:999px;padding:3px;box-shadow:0 1px 5px rgba(0,0,0,.14)}
+.pill button{border:0;background:none;height:38px;padding:0 13px;border-radius:999px;font-size:14px;white-space:nowrap}
+.pill button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ov.bot{bottom:10px;justify-content:center}
+.hint{font-size:12px;color:var(--mute);background:var(--chip);padding:5px 11px;border-radius:999px;opacity:.9}
+#walkbar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:var(--chip);padding:4px 4px 4px 14px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.2);white-space:nowrap;font-size:14px}
+#walkbar[hidden]{display:none}
+#walkbar button{border:0;background:var(--acc);color:#fff;height:40px;padding:0 16px;border-radius:999px;font-size:14px}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px;pointer-events:none}
+.chips{display:flex;gap:8px;padding:12px max(5vw,16px);scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;height:40px;padding:0 15px;border-radius:999px;border:1px solid var(--line);background:var(--chip);font-size:14px;white-space:nowrap}
+.chips button.new{border-color:var(--acc)}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+#card{margin:0 max(5vw,16px);padding:18px 18px 20px;background:var(--card);border-radius:14px;max-width:760px}
+#card h2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 4px;font-size:24px}
+#card .ar{font-size:15px;color:var(--mute);font-weight:500}
+#card .tag{font-size:12px;font-weight:600;color:var(--acc);border:1px solid var(--acc);border-radius:999px;padding:1px 8px;align-self:center}
+#card .m{margin:0 0 10px;font-size:14px;color:var(--mute)}
+#card ul{margin:0;padding-left:1.2em}
+#card li{margin:5px 0}
+#card .go{margin-top:14px;height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font-size:15px}
+</style>
+<section class="viewer wrap">
+  <div id="stage">
+    <div id="labels"></div>
+    <div class="ov top">
+      <div class="pill" id="styles" role="group" aria-label="配色">
+        <button data-s="mini" aria-pressed="true">意式极简</button>
+        <button data-s="luxe" aria-pressed="false">意式轻奢</button>
+      </div>
+      <div class="pill"><button id="wallBtn" aria-pressed="false">全高墙</button></div>
+    </div>
+    <div class="ov bot"><span class="hint" id="hint">拖动旋转 · 双指或滚轮缩放 · 点房间看方案</span></div>
+    <div id="walkbar" hidden><span id="walkName">拖动环视</span><button id="exitWalk">返回鸟瞰</button></div>
+    <div id="loading">正在加载 3D 模型…</div>
+  </div>
+  <nav class="chips scroll" id="chips" aria-label="房间"></nav>
+  <article id="card" aria-live="polite"></article>
+</section>
+
+<style>
+table{width:100%;border-collapse:collapse;font-size:15px;max-width:980px}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:500}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right;padding-right:18px}
+td b{font-weight:600}
+tr.chg td:nth-child(3) b{color:var(--acc)}
+.note{font-size:14px;color:var(--mute);max-width:70ch}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;grid-template-columns:auto auto minmax(0,1fr);column-gap:8px;padding:11px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:0}.stack td:first-child{color:var(--mute)}.stack td.n{text-align:left;padding:0;color:var(--mute)}.stack td:nth-child(3){text-align:right}.stack td:nth-child(4){grid-column:1/-1;margin-top:4px;font-size:14px}}
+</style>
+<section class="band wrap" id="plan">
+  <h2>原书房做客厅开放玄关，次卧2改小客厅</h2>
+  <table class="stack">
+    <thead><tr><th>原户型</th><th>面积</th><th>改成</th><th>主要做法</th></tr></thead>
+    <tbody>
+      <tr class="chg"><td>次卧4 北侧</td><td class="n">约 5.3㎡</td><td><b>客厅玄关</b></td><td>客厅侧半段胡桃木格栅、深色石材地面、局部吊顶，端景墙做木饰面 + 发光岩板 + 悬浮边几</td></tr>
+      <tr class="chg"><td>次卧4 南侧</td><td class="n">约 13.8㎡</td><td><b>花园次卧</b></td><td>房门开在客厅玄关南侧，南侧玻璃门直通花园</td></tr>
+      <tr class="chg"><td>次卧2</td><td class="n">9.2㎡</td><td><b>小客厅</b></td><td>朝走廊整面玻璃推拉门，沙发、电视、单椅</td></tr>
+      <tr><td>客厅</td><td class="n">38.0㎡</td><td><b>客厅</b></td><td>L 型模块沙发靠东墙，电视墙移到西墙南段</td></tr>
+      <tr><td>餐厅</td><td class="n">17.2㎡</td><td><b>8 人餐厅</b></td><td>2.4 米岩板餐桌，西墙整面餐边柜</td></tr>
+      <tr><td>厨房</td><td class="n">15.3㎡</td><td><b>U 型厨房</b></td><td>无拉手柜门，冰箱、蒸烤箱进高柜</td></tr>
+      <tr><td>玄关</td><td class="n">3.9㎡</td><td><b>玄关</b></td><td>顶天鞋柜，深色石材地面</td></tr>
+      <tr><td>主卧 + 衣帽间 + 主卫3</td><td class="n">39.4㎡</td><td><b>主卧套房</b></td><td>胡桃木床头墙、烟灰玻璃衣帽间、浴缸加淋浴加双台盆</td></tr>
+      <tr><td>次卧1 + 主卫1</td><td class="n">22.7㎡</td><td><b>长辈房</b></td><td>靠近入户，自带卫生间，加扶手和折叠座椅</td></tr>
+      <tr><td>次卧3</td><td class="n">13.7㎡</td><td><b>儿童房</b></td><td>窗下书桌、整墙衣柜、游戏地毯区</td></tr>
+      <tr><td>主卫2</td><td class="n">4.6㎡</td><td><b>公卫</b></td><td>淋浴玻璃隔断，台盆靠门口</td></tr>
+      <tr><td>花园</td><td class="n">11.6㎡</td><td><b>花园</b></td><td>木平台、户外桌椅；从次卧或阳台小门进出</td></tr>
+      <tr><td>阳台2</td><td class="n">12.8㎡</td><td><b>休闲阳台</b></td><td>防腐木地面、躺椅、种植箱，西侧开门通花园</td></tr>
+      <tr><td>阳台1</td><td class="n">4.9㎡</td><td><b>生活阳台</b></td><td>洗烘叠放、洗衣池、收纳高柜</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<style>
+#mat{padding-top:0}
+#mat p{margin:0 0 14px;max-width:62ch}
+.sws{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;max-width:760px;margin:0 0 18px}
+.sw{font-size:13px;color:var(--mute)}
+.sw i{display:block;height:52px;border-radius:10px;border:1px solid var(--line);margin-bottom:5px}
+dl{margin:0;max-width:760px}
+dl div{display:grid;grid-template-columns:5em minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+dt{color:var(--mute);font-size:14px}dd{margin:0}
+</style>
+<section class="band wrap" id="mat">
+  <h2 id="matTitle">配色：意式极简</h2>
+  <p id="matDesc"></p>
+  <div class="sws" id="sw"></div>
+  <dl id="matList"></dl>
+  <p class="note" style="margin-top:18px">尺寸按户型图上的毫米标注换算，家具为示意摆放，下单前以现场实测为准。次卧4北侧要拆掉朝客厅和朝走廊的两段墙，南侧补一道带门的轻质隔墙；次卧2朝走廊的墙改推拉门。拆墙的几处动工前先找物业确认不是承重墙或剪力墙。其余房间如果保留现有精装硬装，主要靠更换家具软装和几处定制柜体就能实现。</p>
+</section>
+
+<script>setTimeout(()=>{if(!window.__3d){const l=document.getElementById('loading');if(l)l.textContent='3D 引擎没能加载，请检查网络后刷新页面。'}},20000)</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+{
+const $ = s => document.querySelector(s);
+const stage = $('#stage');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CUT = 1.3, FULL = 2.8, CX = 9.27, CZ = 8.11, FOV_B = 38, FOV_W = 72;
+
+/* ---------- palettes ---------- */
+const STYLES = {
+  mini:{name:'意式极简',wall:'#ebe7e1',floorWood:'#b39274',tile:'#dedad4',stone:'#6f6a64',btile:'#d9d5cf',ktile:'#d8d4ce',deck:'#8f7660',fabric:'#c2bbb0',fabric2:'#a9a197',accent:'#b4774a',wood:'#6d5442',woodDark:'#2e2c2a',cabinet:'#cfc9c1',counter:'#eeebe7',slab:'#ece9e5',rug:'#aaa298',bedding:'#e9e5df',pillow:'#8c7b6a',metal:'#3b3835',feature:'#d6d1ca',pot:'#4a4744',leather:'#9a5f3b',
+    desc:'暖灰墙面、灰色岩板、烟熏橡木和低矮的模块沙发，颜色克制、线条干净，靠材质本身出效果。',
+    items:[['地面','客餐厅 900×1800 哑光灰色岩板；卧室烟熏橡木色地板'],['墙面','暖灰白艺术涂料，客厅电视墙整面岩板'],['柜体','浅灰咖哑光门板、隐藏拉槽；衣帽间烟灰玻璃门'],['家具','低矮模块沙发、焦糖色皮质单椅和床头、岩板餐桌、皮质餐椅'],['灯光','无主灯：磁吸轨道灯、线性吊灯、弧形落地灯，3000K']]},
+  luxe:{name:'意式轻奢',wall:'#dfdad3',floorWood:'#634c3c',tile:'#cdc7bf',stone:'#3e3b38',btile:'#c4bfb8',ktile:'#c8c3bc',deck:'#6f5a48',fabric:'#77716a',fabric2:'#5d5852',accent:'#a5844f',wood:'#4a3426',woodDark:'#1f1d1c',cabinet:'#3d3835',counter:'#e9e5e0',slab:'#e6e2dc',rug:'#8d857c',bedding:'#dcd6ce',pillow:'#7a4a2e',metal:'#a5844f',feature:'#4b4744',pot:'#2a2826',leather:'#7a4428',
+    desc:'深胡桃木、深色岩板和干邑色皮革，配古铜色金属线条，整体更沉稳，有精品酒店的质感。',
+    items:[['地面','客餐厅暖灰大板岩板；卧室深胡桃色地板'],['墙面','浅灰咖墙面，电视墙深色岩板'],['柜体','深咖色门板 + 古铜色线条；衣帽间烟灰玻璃门'],['家具','深灰布艺模块沙发、干邑色皮质单椅和床头、岩板餐桌'],['灯光','线性吊灯 + 灯带 + 弧形落地灯，3000K 暖光']]}
+};
+const SW = [['wall','墙面'],['floorWood','卧室地板'],['tile','客厅岩板'],['feature','电视墙'],['cabinet','柜体'],['fabric','沙发'],['leather','皮革'],['wood','木饰面'],['metal','金属']];
+
+/* ---------- rooms (plan metres: x east, z south) ---------- */
+const ROOMS = [
+ {id:'foyer',n:'玄关',o:'玄关',a:3.9,f:'stone',small:1,p:[[13.5,5.86],[14.78,5.86],[14.78,8.44],[13.5,8.44]],lp:[14.14,7.2],eye:[14.5,7.45,10.0,9.8],use:'入户 · 换鞋 · 收纳',
+  pts:['进门右手整面顶天鞋柜，中段留出亮灯台面放钥匙和快递，底部悬空放常穿的鞋','地面换成耐脏的深色石材，和客厅岩板分开，进门就有干湿分区','门口装感应灯带，晚上进门自动亮']},
+ {id:'living',n:'客厅',o:'客厅',a:38.0,f:'tile',p:[[8.28,6.4],[12.1,6.4],[12.1,5.86],[13.5,5.86],[13.5,13.84],[8.28,13.84]],lp:[11.2,11.4],eye:[9.0,9.0,12.0,12.2],use:'会客 · 影音',
+  pts:['低矮的模块沙发靠东墙，北端加一段转角做成 L 型，坐得下 6–7 人','电视墙在西墙，整面岩板约 4.4 米长，配悬浮胡桃木电视柜','一盏弧形落地灯从沙发角伸到茶几上方，客厅不装主灯，顶上用磁吸轨道灯','西北角打通原书房做开放式玄关，客厅和卧室区走廊之间更宽敞；东墙北段放岩板边几和挂画']},
+ {id:'dining',n:'餐厅',o:'餐厅',a:17.2,f:'tile',p:[[8.28,1.98],[12.1,1.98],[12.1,6.4],[8.28,6.4]],lp:[10.2,3.0],eye:[11.8,6.2,9.0,2.5],use:'8 人用餐 · 餐边收纳',
+  pts:['2.4 米岩板餐桌配 8 把皮质餐椅，桌腿是两块落地板','西墙整面餐边柜：胡桃木下柜、烟灰玻璃上柜，中间亮灯格放咖啡机','北侧推拉门通生活阳台，东侧就是厨房，备餐和洗衣动线都短','餐桌上方一字长吊灯，离桌面约 75 厘米']},
+ {id:'kitchen',n:'厨房',o:'厨房',a:15.3,f:'ktile',p:[[12.1,0],[14.78,0],[14.78,5.86],[12.1,5.86]],lp:[13.43,3.2],eye:[13.4,5.6,13.6,0.5],use:'中西厨 · U 型操作台',
+  pts:['北窗下水槽、东墙灶台、西墙冰箱和蒸烤箱高柜，三点之间转身就到','柜门哑光无拉手（隐藏拉槽），台面用岩板，操作台总长约 6.5 米','南侧玻璃推拉门，关上挡油烟，打开不挡光']},
+ {id:'master',n:'主卧',o:'主卧',a:25.6,f:'wood',p:[[2.55,6.4],[4.2,6.4],[4.2,14.42],[0,14.42],[0,9.26],[2.55,9.26]],lp:[2.0,11.6],eye:[3.95,14.05,1.0,10.4],use:'睡眠 · 休闲 · 套房',
+  pts:['进门先经过一段过渡区，右手主卫、左手衣帽间，床不正对房门','床头墙整面胡桃木饰面，配加宽的皮质床头，床头柜放在床头两翼前','飘窗做成岩板卡座，铺软垫放靠枕','窗边一把皮质单椅和落地灯']},
+ {id:'closet',n:'衣帽间',o:'衣帽间',a:4.9,f:'wood',small:1,p:[[4.2,6.4],[6.06,6.4],[6.06,9.12],[4.2,9.12]],lp:[5.13,7.76],eye:[4.45,7.6,5.9,7.6],use:'U 型衣柜',
+  pts:['三面柜体 U 型布置，烟灰玻璃门，衣服一眼看全','柜内装感应灯条，开门就亮','中间放一张皮质圆凳，换鞋试衣方便']},
+ {id:'mbath',n:'主卫',o:'主卫3',a:8.9,f:'btile',small:1,p:[[0,5.3],[2.55,5.3],[2.55,9.26],[0,9.26]],lp:[1.27,7.3],eye:[2.35,8.95,0.5,5.6],use:'浴缸 · 淋浴 · 双台盆',
+  pts:['浴缸、淋浴房、马桶、双台盆分开布置，早晚两人同时用也不挤','墙地面通铺同一种岩板，淋浴房玻璃隔断，干区不湿','台盆正对门口，镜柜带灯和除雾；可选地暖']},
+ {id:'elder',n:'长辈房',o:'次卧1',a:18.3,f:'wood',p:[[13.5,8.44],[18.54,8.44],[18.54,10.2],[16.82,10.2],[16.82,13.84],[13.5,13.84]],lp:[15.2,11.0],eye:[16.5,13.4,13.9,9.4],use:'老人房 · 带独卫',
+  pts:['紧挨入户和客厅，老人进出、看电视都近','床两侧都留出通道，床下装感应夜灯','窗边一把单椅加边几，白天晒太阳','东北角的小凹区放梳妆台，旁边就是独立卫生间']},
+ {id:'ebath',n:'长辈卫',o:'主卫1',a:4.4,f:'btile',small:1,p:[[16.82,10.2],[18.54,10.2],[18.54,12.92],[16.82,12.92]],lp:[17.68,11.56],eye:[17.3,10.45,17.9,12.6],use:'适老设计',
+  pts:['淋浴区装折叠座椅，墙上和马桶旁各加一根扶手','地面防滑砖，门口不做门槛','镜前灯加感应夜灯']},
+ {id:'lounge',n:'小客厅',o:'次卧2',a:9.2,f:'wood',chg:1,p:[[3.7,1.4],[6.45,1.4],[6.45,5.3],[3.7,5.3]],lp:[5.07,3.3],eye:[6.1,4.95,4.0,2.6],use:'家庭厅 · 影音',
+  pts:['朝走廊的墙改成整面玻璃推拉门，打开后和走廊连成一体，北窗的光也能照进走廊','2.2 米沙发靠西墙，对面挂 55 寸电视，北窗边一把皮质单椅','孩子玩耍、家人看电影、来客小坐都在这里，不占用大客厅','紧挨儿童房和公卫，晚上活动不用穿过公共区']},
+ {id:'ghall',n:'客厅玄关',o:'次卧4 北侧（原书房）',a:'约 5.3',f:'stone',chg:1,p:[[6.06,6.4],[8.28,6.4],[8.28,9.12],[6.06,9.12]],lp:[7.17,7.76],eye:[10.6,8.5,6.3,7.6],use:'开放式玄关 · 格栅 · 端景',
+  pts:['从客厅看过去分三层：近处半段胡桃木格栅，透而不空；穿过格栅是玄关；最里面是端景墙','端景墙也分三层：整面胡桃木饰面打底，中间嵌一块带灯光的岩板，前面一张悬浮边几放花器和摆件','地面换成深色石材，和客厅岩板分区；顶上局部吊顶加灯带，比客厅略低，进客厅时有一收一放','格栅只占北边约 1.1 米，南边留出约 1.5 米宽的通道进客厅；朝走廊一侧保持敞开']},
+ {id:'gbed',n:'花园次卧',o:'次卧4 南侧',a:'约 13.8',f:'wood',chg:1,p:[[4.2,9.12],[8.28,9.12],[8.28,12.94],[4.2,12.94]],lp:[6.3,11.0],eye:[7.65,9.5,4.6,11.8],use:'卧室 · 连花园',
+  pts:['房门开在客厅玄关的南墙上，不直接开在客厅主墙面上','床头靠西墙，胡桃木饰面背景；北墙整排 2.8 米衣柜，床尾对面挂电视','南侧玻璃门直通花园，早上推门就能出去','适合大孩子或常住的客人']},
+ {id:'kids',n:'儿童房',o:'次卧3',a:13.7,f:'wood',p:[[0,1.4],[3.7,1.4],[3.7,5.3],[0,5.3]],lp:[1.85,3.2],eye:[3.3,5.0,0.6,2.0],use:'睡觉 · 学习 · 玩耍',
+  pts:['1.2 米单人床靠墙放，有安全感，以后可换 1.35 米','书桌放在北窗下，光线柔和不晃眼','东墙整面衣柜，中间留出游戏地毯区']},
+ {id:'pbath',n:'公卫',o:'主卫2',a:4.6,f:'btile',small:1,p:[[6.45,1.98],[8.28,1.98],[8.28,5.3],[6.45,5.3]],lp:[7.36,3.65],eye:[7.0,5.1,7.5,2.2],use:'卧室区公用',
+  pts:['淋浴放在最里侧，用玻璃隔断做干湿分离','台盆靠门口，客人洗手不用走进去','服务儿童房、小客厅和花园次卧']},
+ {id:'garden',n:'花园',o:'花园',a:11.6,f:'grass',p:[[4.2,12.94],[8.28,12.94],[8.28,16.22],[4.2,16.22]],lp:[6.2,15.0],eye:[7.9,16.0,4.9,13.4],use:'户外会客 · 绿化',
+  pts:['从花园次卧的玻璃门，或休闲阳台西侧的小门都能进来','靠门一侧铺防腐木平台，放户外圆桌和三把椅子','其余铺草坪，沿栏杆种一圈绿篱，角落一棵造型树']},
+ {id:'bal2',n:'休闲阳台',o:'阳台2',a:12.8,f:'deck',p:[[8.28,13.84],[13.5,13.84],[13.5,16.22],[8.28,16.22]],lp:[11.2,15.0],eye:[13.2,14.2,8.8,15.8],use:'晒太阳 · 喝茶',
+  pts:['西侧玻璃栏杆上开一扇小门，直通花园，花园不再只属于一个房间','防腐木地面，两把躺椅加小边几','沿栏杆放种植箱，和花园连成一片绿']},
+ {id:'bal1',n:'生活阳台',o:'阳台1',a:4.9,f:'btile',small:1,p:[[8.28,0.62],[12.1,0.62],[12.1,1.98],[8.28,1.98]],lp:[10.2,1.3],eye:[11.7,1.3,8.4,1.2],use:'洗衣 · 晾晒 · 杂物',
+  pts:['洗衣机和烘干机叠放，旁边一体洗衣池','高柜收纳拖把、吸尘器和换季杂物','顶部电动升降晾衣架']},
+ {id:'corridor',n:'过道',o:'过道',a:6.6,f:'tile',small:1,p:[[2.55,5.3],[8.28,5.3],[8.28,6.4],[2.55,6.4]],lp:[5.4,5.85],eye:[8.0,5.85,2.6,5.85],use:'卧室区走廊',
+  pts:['北侧是小客厅的玻璃推拉门，白天走廊也有自然光','尽头墙面挂画做对景，顶部一排筒灯，晚上切夜灯模式']}
+];
+const OVERVIEW = {n:'全屋方案',a:266,use:'4室3厅3卫',pts:[
+ '原书房打开做客厅的开放式玄关，和走廊、客厅连成一片，走廊口不再窄；花园次卧的门开在玄关南侧',
+ '次卧2改成小客厅，朝走廊做整面玻璃推拉门，看电影、孩子玩耍都在这里，不占用大客厅',
+ '动静分区不变：东侧入户、客餐厨、两个阳台是公共区；长辈房带独卫紧挨玄关，主卧套房在最里侧',
+ '全屋意式风格：岩板、胡桃木、皮革和低矮家具，无主灯；红框标出的是这次改动的房间']};
+
+const OUTLINE = [[0,1.4],[6.45,1.4],[6.45,1.98],[8.28,1.98],[8.28,0.62],[12.1,0.62],[12.1,0],[14.78,0],[14.78,8.44],[18.54,8.44],[18.54,12.92],[16.82,12.92],[16.82,13.84],[13.5,13.84],[13.5,16.22],[4.2,16.22],[4.2,14.42],[0,14.42]];
+const W = (x1,z1,x2,z2,t,o=[]) => ({x1,z1,x2,z2,t,o});
+const WALLS = [
+ W(0,1.4,6.45,1.4,.2,[[0.5,2.9,'win'],[4.25,5.95,'win']]), W(6.45,1.98,8.28,1.98,.2,[[0.6,1.3,'winH']]),
+ W(8.28,0.62,12.1,0.62,.2,[[0,3.82,'enc']]), W(8.28,0.62,8.28,5.3,.16,[[0,1.36,'enc']]),
+ W(12.1,0,14.78,0,.2,[[0.55,2.15,'win']]), W(12.1,0,12.1,5.86,.16), W(14.78,0,14.78,8.44,.2,[[6.95,7.95,'entry']]),
+ W(13.5,8.44,18.54,8.44,.16,[[0.15,1.05,'door']]), W(18.54,8.44,18.54,12.92,.2,[[2.55,3.35,'winH']]),
+ W(16.82,12.92,18.54,12.92,.2), W(16.82,10.2,16.82,13.84,.14), W(13.5,13.84,16.82,13.84,.2,[[0.35,2.95,'win']]),
+ W(13.5,8.44,13.5,16.22,.14,[[5.4,7.78,'rail']]), W(4.2,16.22,13.5,16.22,.1,[[0,9.3,'rail']]),
+ W(0,14.42,4.2,14.42,.2,[[0.15,4.05,'winL']]), W(0,1.4,0,14.42,.2,[[4.7,5.5,'winH']]),
+ W(4.2,6.4,4.2,16.22,.12,[[0.75,1.6,'open'],[8.02,9.82,'rail']]),
+ W(8.28,6.4,8.28,16.22,.12,[[0.15,2.72,'open'],[7.44,8.2,'rail'],[8.2,9.0,'gate'],[9.0,9.82,'rail']]),
+ W(3.7,1.4,3.7,5.3,.12), W(6.45,1.4,6.45,5.3,.12),
+ W(0,5.3,8.28,5.3,.12,[[2.7,3.55,'door'],[3.85,6.3,'slide'],[6.7,7.45,'door']]),
+ W(2.55,5.3,2.55,9.26,.12,[[2.1,2.9,'door']]), W(2.55,6.4,8.28,6.4,.12,[[0.2,1.1,'door'],[3.6,5.58,'open']]),
+ W(6.06,6.4,6.06,9.12,.12), W(4.2,9.12,8.28,9.12,.12,[[3.0,3.9,'door']]), W(0,9.26,2.55,9.26,.12),
+ W(4.2,12.94,8.28,12.94,.12,[[0.4,3.7,'slide']]), W(12.1,5.86,14.78,5.86,.12,[[0.2,1.3,'slide']]),
+ W(8.28,1.98,12.1,1.98,.12,[[0.4,3.4,'slide']]), W(16.82,10.2,18.54,10.2,.12,[[0.18,0.93,'door']]),
+ W(8.28,13.84,13.5,13.84,.12,[[0.15,5.07,'slide']])
+];
+
+/* ---------- renderer ---------- */
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.95;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const pm = new THREE.PMREMGenerator(renderer);
+scene.environment = pm.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(FOV_B, 1, 0.05, 300);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.09; controls.screenSpacePanning = false;
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0xcfc6b8, 0.35));
+const sun = new THREE.DirectionalLight(0xfff1dc, 2.6);
+sun.position.set(CX - 9, 24, CZ + 13); sun.target.position.set(CX, 0, CZ);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, {left:-15, right:15, top:15, bottom:-15, near:1, far:70});
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.025;
+scene.add(sun, sun.target);
+
+/* ---------- textures ---------- */
+let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647, (seed - 1) / 2147483646);
+const ANISO = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+function tex(draw, metres, size = 512){
+  const c = document.createElement('canvas'); c.width = c.height = size; draw(c.getContext('2d'), size);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(1 / metres, 1 / metres); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO; return t;
+}
+const tiles = (nx, ny, vein, grout) => (g, s) => {
+  const u = s / nx, v = s / ny;
+  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++){
+    const c = 240 + rnd() * 15 | 0; g.fillStyle = `rgb(${c},${c},${c - 2})`; g.fillRect(i * u, j * v, u, v);
+    for (let k = 0; k < vein; k++){
+      g.strokeStyle = `rgba(90,85,80,${0.04 + rnd() * 0.07})`; g.lineWidth = 0.6 + rnd() * 1.8; g.beginPath();
+      let px = i * u + rnd() * u, py = j * v; g.moveTo(px, py);
+      for (let q = 0; q < 6; q++){ px += (rnd() - 0.5) * u * 0.4; py += v / 6; g.lineTo(px, py); } g.stroke();
+    }
+  }
+  g.fillStyle = `rgba(0,0,0,${grout})`; for (let i = 0; i <= nx; i++) g.fillRect(i * u - 1, 0, 2, s); for (let j = 0; j <= ny; j++) g.fillRect(0, j * v - 1, s, 2);
+};
+const veins = (g, s) => {
+  g.fillStyle = '#f5f5f4'; g.fillRect(0, 0, s, s);
+  for (let k = 0; k < 16; k++){
+    g.strokeStyle = `rgba(70,66,62,${0.06 + rnd() * 0.18})`; g.lineWidth = 0.5 + rnd() * 2.6; g.beginPath();
+    let x = rnd() * s * 1.2 - s * 0.1, y = -10; g.moveTo(x, y);
+    while (y < s + 10){ x += (rnd() - 0.42) * 42; y += 18 + rnd() * 30; g.lineTo(x, y); } g.stroke();
+  }
+};
+const planks = (rows, gap, grain) => (g, s) => {
+  const h = s / rows;
+  for (let r = 0; r < rows; r++){
+    let x = -rnd() * s * 0.5;
+    while (x < s){
+      const L = s * (0.5 + rnd() * 0.6), v = 226 + rnd() * 27 | 0;
+      g.fillStyle = `rgb(${v},${v - 3},${v - 8})`; g.fillRect(x, r * h, L, h);
+      for (let k = 0; k < grain; k++){
+        g.strokeStyle = `rgba(80,50,20,${0.04 + rnd() * 0.06})`; g.lineWidth = 0.5 + rnd();
+        const y = r * h + 2 + rnd() * (h - 4); g.beginPath(); g.moveTo(x, y);
+        g.bezierCurveTo(x + L * .3, y + (rnd() - .5) * 6, x + L * .7, y + (rnd() - .5) * 6, x + L, y + (rnd() - .5) * 4); g.stroke();
+      }
+      g.fillStyle = 'rgba(40,25,10,0.22)'; g.fillRect(x, r * h, 1.5, h); x += L;
+    }
+    g.fillStyle = `rgba(40,25,10,${gap})`; g.fillRect(0, r * h, s, gap > 0.3 ? 4 : 1.5);
+  }
+};
+const grassDraw = (g, s) => { g.fillStyle = '#eee'; g.fillRect(0, 0, s, s); for (let i = 0; i < 9000; i++){ const v = 170 + rnd() * 85 | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(rnd() * s, rnd() * s, 2, 3 + rnd() * 4); } };
+function artTex(i){
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  if (i === 0){ g.fillStyle = '#ece6dd'; g.fillRect(0,0,256,256); g.fillStyle = '#b4774a'; g.beginPath(); g.arc(150,150,78,0,7); g.fill(); g.fillStyle = '#2b2a28'; g.fillRect(40,60,24,150); g.strokeStyle = '#8c857b'; g.lineWidth = 6; g.beginPath(); g.arc(90,200,60,3.3,5.6); g.stroke(); }
+  else if (i === 1){ g.fillStyle = '#e6e3df'; g.fillRect(0,0,256,256); g.fillStyle = '#9a948c'; g.fillRect(30,40,120,150); g.fillStyle = '#c9a47e'; g.fillRect(110,110,110,110); g.fillStyle = '#26231f'; g.fillRect(30,214,190,6); }
+  else { g.fillStyle = '#efebe4'; g.fillRect(0,0,256,256); g.strokeStyle = '#2a2826'; g.lineWidth = 10; g.beginPath(); g.arc(128,150,70,PI_,0); g.stroke(); g.fillStyle = '#9a5f3b'; g.fillRect(58,150,140,10); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const PI_ = Math.PI;
+
+/* ---------- materials ---------- */
+const std = (c, o = {}) => new THREE.MeshStandardMaterial({color:c, roughness:0.8, metalness:0, ...o});
+const M = {
+  wall:std('#ebe7e1',{roughness:.95}), cap:std('#3a3733',{roughness:1}),
+  floorWood:std('#b39274',{map:tex(planks(5,0.22,7),1.1),roughness:.6}),
+  tile:std('#dedad4',{map:tex(tiles(2,1,5,0.09),1.8),roughness:.42}),
+  stone:std('#6f6a64',{map:tex(tiles(2,2,6,0.22),1.2),roughness:.4}),
+  btile:std('#d9d5cf',{map:tex(tiles(2,1,4,0.12),1.2),roughness:.45}),
+  ktile:std('#d8d4ce',{map:tex(tiles(2,1,3,0.12),1.2),roughness:.4}),
+  deck:std('#8f7660',{map:tex(planks(8,0.45,4),1.12),roughness:.85}),
+  grass:std('#7fa25a',{map:tex(grassDraw,0.8),roughness:1}),
+  fabric:std('#c2bbb0',{roughness:.95}), fabric2:std('#a9a197',{roughness:.9}), accent:std('#b4774a',{roughness:.85}),
+  leather:std('#9a5f3b',{roughness:.42}),
+  wood:std('#6d5442',{roughness:.5}), woodDark:std('#2e2c2a',{roughness:.45}), cabinet:std('#cfc9c1',{roughness:.5}),
+  counter:std('#eeebe7',{roughness:.25}), slab:std('#ece9e5',{map:tex(veins,1),roughness:.2}),
+  feature:std('#d6d1ca',{map:tex(veins,1),roughness:.22}),
+  rug:std('#aaa298',{roughness:1}), bedding:std('#e9e5df',{roughness:.95}),
+  pillow:std('#8c7b6a',{roughness:.9}), metal:std('#3b3835',{metalness:.65,roughness:.35}), pot:std('#4a4744',{roughness:.7}),
+  white:std('#f7f7f5',{roughness:.22}), black:std('#18181a',{roughness:.28}), gap:std('#2a2622'), steel:std('#c9cccf',{metalness:.7,roughness:.3}),
+  smoke:std('#3d3936',{roughness:.1,metalness:.4}),
+  glass:new THREE.MeshPhysicalMaterial({color:'#cfe3ea',transparent:true,opacity:.24,roughness:.05,metalness:.1,depthWrite:false}),
+  frost:new THREE.MeshPhysicalMaterial({color:'#f2f4f3',transparent:true,opacity:.78,roughness:.7,depthWrite:false}),
+  mirror:std('#dfe7ea',{metalness:.9,roughness:.06}), water:std('#b9dfe9',{roughness:.05,metalness:.1}),
+  lamp:std('#fff6e8',{emissive:'#ffd9a8',emissiveIntensity:.75}),
+  plant:std('#5e8050',{flatShading:true}), plant2:std('#7d9c5b',{flatShading:true}), flower:std('#e7a0a8',{flatShading:true}),
+  kid1:std('#a9c7cc',{roughness:.95}), kid2:std('#efc27e',{roughness:.8}),
+  rug2:std('#cfc7ba',{roughness:1}), slabBase:std('#d3cdc4',{roughness:.9}),
+  ceil:std('#fbfaf7',{side:THREE.BackSide,roughness:1,emissive:'#f4f1ec',emissiveIntensity:0.45}),
+  b0:std('#7a8b8f'), b1:std('#c9b28f'), b2:std('#8c4b3c'), b3:std('#3e4a5c'), b4:std('#e7e1d5'),
+  a0:std('#fff',{map:artTex(0),roughness:.9}), a1:std('#fff',{map:artTex(1),roughness:.9}), a2:std('#fff',{map:artTex(2),roughness:.9})
+};
+M.door = M.woodDark;
+for (const k in M) if (M[k].isMeshStandardMaterial) M[k].envMapIntensity = 0.5;
+const BOOK = ['b0','b1','b2','b3','b4'], ART = ['a0','a1','a2'];
+const FLOOR = {wood:M.floorWood, tile:M.tile, stone:M.stone, btile:M.btile, ktile:M.ktile, deck:M.deck, grass:M.grass};
+const mm = m => typeof m === 'string' ? M[m] : m;
+
+/* ---------- scene groups and builders ---------- */
+const world = new THREE.Group(), furn = new THREE.Group(), floors = new THREE.Group(), walls = new THREE.Group(), ceils = new THREE.Group();
+world.add(furn, floors, walls, ceils); scene.add(world); ceils.visible = false;
+const UNIT = new THREE.BoxGeometry(1, 1, 1);
+const hiList = [], tallList = [];
+function reg(me, y, h, o){ me.userData.y = y; me.userData.h = h; if (o.keep) return; if (o.hi || y >= CUT - 0.001) hiList.push(me); else if (o.tall) tallList.push(me); }
+function box(w, h, d, m, x, y, z, p = furn, o = {}){
+  const me = new THREE.Mesh(UNIT, mm(m)); me.scale.set(w, h, d); me.position.set(x, y + h / 2, z);
+  me.castShadow = o.cast !== false; me.receiveShadow = true; p.add(me); reg(me, y, h, o); return me;
+}
+function cyl(rt, rb, h, m, x, y, z, p = furn, o = {}){
+  const me = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, o.seg || 28), mm(m)); me.position.set(x, y + h / 2, z);
+  me.castShadow = o.cast !== false; me.receiveShadow = true; p.add(me); reg(me, y, h, {...o, tall:false}); return me;
+}
+function ball(r, m, x, y, z, p = furn){ const me = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), mm(m)); me.position.set(x, y, z); me.castShadow = true; p.add(me); return me; }
+function G(x, z, r = 0, p = furn, y = 0){ const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = r; p.add(g); return g; }
+const PI = Math.PI, E = PI / 2, Wd = -PI / 2, N = PI; // facing: east, west, north (0 = south)
+
+// Italian low modular sofa: plinth, low back, slim arms
+function sofa(x, z, r, L, D = 1.0, fab = 'fabric', cu = 'fabric', pil = true){
+  const g = G(x, z, r);
+  box(L - 0.06, 0.06, D - 0.08, 'woodDark', 0, 0, 0, g, {cast:false});
+  box(L, 0.26, D, fab, 0, 0.06, 0, g); box(L, 0.32, 0.2, fab, 0, 0.32, -D / 2 + 0.1, g);
+  box(0.13, 0.18, D, fab, -L / 2 + 0.065, 0.32, 0, g); box(0.13, 0.18, D, fab, L / 2 - 0.065, 0.32, 0, g);
+  const n = Math.max(1, Math.round((L - 0.26) / 0.9)), cw = (L - 0.26) / n;
+  for (let i = 0; i < n; i++){ const cx = -L / 2 + 0.13 + cw * (i + .5); box(cw - 0.02, 0.12, D - 0.24, cu, cx, 0.32, 0.06, g); box(cw - 0.04, 0.36, 0.17, cu, cx, 0.38, -D / 2 + 0.28, g); }
+  if (pil && L > 1.4){ box(0.45, 0.34, 0.11, 'pillow', -L / 2 + 0.5, 0.44, -D / 2 + 0.42, g).rotation.z = 0.12; box(0.45, 0.34, 0.11, 'leather', L / 2 - 0.5, 0.44, -D / 2 + 0.42, g).rotation.z = -0.12; }
+  return g;
+}
+const armchair = (x, z, r) => sofa(x, z, r, 0.88, 0.88, 'leather', 'leather', false);
+// low platform bed with wide upholstered headboard
+function bed(x, z, r, Wb, Lb, head = 'leather', wide = 0.5){
+  const g = G(x, z, r);
+  box(Wb + 0.1, 0.24, Lb, 'wood', 0, 0.02, 0, g); box(Wb - 0.02, 0.22, Lb - 0.08, 'white', 0, 0.26, 0.02, g);
+  box(Wb + 0.06, 0.07, Lb * 0.64, 'bedding', 0, 0.46, Lb * 0.18, g); box(Wb + 0.1, 0.03, 0.45, 'accent', 0, 0.53, Lb * 0.3, g);
+  for (const s of [-1, 1]) box(Wb / 2 - 0.14, 0.15, 0.42, 'bedding', s * Wb / 4, 0.48, -Lb / 2 + 0.3, g);
+  box(0.5, 0.3, 0.12, 'pillow', 0, 0.5, -Lb / 2 + 0.58, g);
+  box(Wb + wide, 1.0, 0.14, head, 0, 0, -Lb / 2 - 0.07, g); box(Wb + wide, 0.012, 0.15, 'woodDark', 0, 0.62, -Lb / 2 - 0.07, g, {cast:false});
+  return g;
+}
+function night(x, z, r){ const g = G(x, z, r); box(0.5, 0.4, 0.4, 'wood', 0, 0.06, 0, g); box(0.52, 0.02, 0.42, 'slab', 0, 0.46, 0, g); cyl(0.012, 0.07, 0.34, 'metal', 0, 0.48, 0, g); cyl(0.1, 0.13, 0.16, 'lamp', 0, 0.82, 0, g); }
+function table(x, z, r, w, d, h = 0.75, top = 'wood', leg = 'woodDark'){
+  const g = G(x, z, r); box(w, 0.04, d, top, 0, h - 0.04, 0, g);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(0.04, h - 0.04, 0.04, leg, sx * (w / 2 - 0.08), 0, sz * (d / 2 - 0.08), g);
+  return g;
+}
+function chair(x, z, r, fab = 'leather', y = 0){
+  const g = G(x, z, r, furn, y);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(0.025, 0.42, 0.025, 'metal', sx * 0.19, 0, sz * 0.19, g);
+  box(0.47, 0.07, 0.47, fab, 0, 0.42, 0, g); box(0.45, 0.36, 0.06, fab, 0, 0.52, -0.21, g); return g;
+}
+function wardrobe(x, z, r, w, h = 2.4, d = 0.6, glass = false){
+  const g = G(x, z, r); box(w, h, d, glass ? 'woodDark' : 'cabinet', 0, 0, 0, g, {tall:true});
+  const n = Math.max(1, Math.round(w / 0.5));
+  for (let i = 0; i < n; i++){
+    const cx = -w / 2 + w * (i + .5) / n;
+    if (glass) box(w / n - 0.03, h - 0.06, 0.012, 'smoke', cx, 0.03, d / 2 + 0.006, g, {tall:true, cast:false});
+    else if (i) box(0.008, h - 0.06, 0.01, 'gap', -w / 2 + w * i / n, 0.03, d / 2, g, {tall:true, cast:false});
+  }
+  return g;
+}
+function bookcase(x, z, r, w, h = 2.4, d = 0.34){
+  const g = G(x, z, r), cols = Math.max(1, Math.round(w / 0.75));
+  box(w, h, 0.03, 'wood', 0, 0, -d / 2 + 0.015, g, {tall:true});
+  for (let i = 0; i <= cols; i++) box(0.03, h, d, 'woodDark', -w / 2 + 0.015 + (w - 0.03) * i / cols, 0, 0, g, {tall:true});
+  for (let y = 0; y < h - 0.1; y += 0.38){
+    box(w, 0.025, d, 'woodDark', 0, y, 0, g);
+    for (let c = 0; c < cols; c++){
+      let bx = -w / 2 + w * c / cols + 0.04; const end = -w / 2 + w * (c + 1) / cols - 0.04;
+      while (bx < end - 0.06){
+        const bw = Math.min(end - bx, 0.06 + rnd() * 0.22), bh = 0.2 + rnd() * 0.1;
+        if (rnd() < 0.25){ bx += 0.12; continue; }
+        box(bw, bh, d * 0.75, BOOK[rnd() * 5 | 0], bx + bw / 2, y + 0.025, 0.02, g, {cast:false}); bx += bw + 0.01;
+      }
+    }
+  }
+  box(w, 0.025, d, 'woodDark', 0, h - 0.025, 0, g); return g;
+}
+function toilet(x, z, r){ const g = G(x, z, r); box(0.36, 0.4, 0.5, 'white', 0, 0, 0.06, g); box(0.38, 0.03, 0.5, 'white', 0, 0.4, 0.06, g); box(0.42, 0.36, 0.16, 'white', 0, 0.36, -0.24, g); }
+function vanity(x, z, r, w){
+  const g = G(x, z, r); box(w, 0.5, 0.48, 'wood', 0, 0.3, 0, g); box(w + 0.02, 0.04, 0.5, 'slab', 0, 0.8, 0, g);
+  const n = w > 1.2 ? 2 : 1;
+  for (let i = 0; i < n; i++){ const bx = n === 1 ? 0 : (i ? w / 4 : -w / 4); cyl(0.17, 0.14, 0.1, 'white', bx, 0.84, 0.02, g); box(0.03, 0.2, 0.03, 'metal', bx, 0.84, -0.18, g); }
+  box(w * 0.92, 0.8, 0.02, 'mirror', 0, 1.15, -0.23, g, {hi:true, cast:false});
+}
+function plant(x, z, s = 1){ cyl(0.15 * s, 0.11 * s, 0.34 * s, 'pot', x, 0, z); ball(0.3 * s, 'plant', x, 0.66 * s, z); ball(0.22 * s, 'plant2', x + 0.12 * s, 0.94 * s, z - 0.05 * s); ball(0.17 * s, 'plant', x - 0.1 * s, 1.1 * s, z + 0.06 * s); }
+function art(x, z, r, w, h, y, i){ const g = G(x, z, r); box(w, h, 0.03, 'woodDark', 0, y, 0, g, {hi:true}); box(w - 0.06, h - 0.06, 0.012, ART[i], 0, y + 0.03, 0.016, g, {hi:true, cast:false}); }
+function floorLamp(x, z){ cyl(0.14, 0.16, 0.03, 'metal', x, 0, z); cyl(0.012, 0.012, 1.25, 'metal', x, 0.03, z); cyl(0.16, 0.21, 0.28, 'lamp', x, 1.2, z); }
+function arcLamp(x, z, tx, tz){
+  const dx = tx - x, dz = tz - z, d = Math.min(1.9, Math.hypot(dx, dz)), g = G(x, z, -Math.atan2(dz, dx));
+  box(0.36, 0.3, 0.24, 'slab', 0, 0, 0, g); cyl(0.014, 0.014, 1.0, 'metal', 0, 0.3, 0, g);
+  const arc = new THREE.Mesh(new THREE.TorusGeometry(d / 2, 0.015, 8, 48, PI), M.metal); arc.position.set(d / 2, 1.3, 0); arc.castShadow = true; g.add(arc); hiList.push(arc);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.2, 24, 10, 0, PI * 2, 0, PI / 2), M.metal); dome.position.set(d, 1.1, 0); dome.castShadow = true; g.add(dome); hiList.push(dome);
+  cyl(0.17, 0.17, 0.01, 'lamp', d, 1.1, 0, g, {hi:true, cast:false});
+}
+function rug(x, z, w, d, m = 'rug'){ box(w, 0.012, d, m, x, 0.003, z, furn, {cast:false}); }
+function lounger(x, z, r){ const g = G(x, z, r); box(0.62, 0.26, 1.75, 'wood', 0, 0, 0.1, g); box(0.58, 0.07, 1.15, 'fabric', 0, 0.26, 0.35, g); const b = box(0.58, 0.07, 0.75, 'fabric', 0, 0, 0, g); b.position.set(0, 0.55, -0.6); b.rotation.x = 0.95; }
+function track(x, z, len){ box(0.05, 0.04, len, 'woodDark', x, 2.76, z, furn, {cast:false}); box(0.03, 0.01, len - 0.1, 'lamp', x, 2.75, z, furn, {cast:false}); }
+
+/* ---------- floors, ceilings, slab ---------- */
+function shapeOf(poly){ const s = new THREE.Shape(); poly.forEach(([x, z], i) => i ? s.lineTo(x, -z) : s.moveTo(x, -z)); return s; }
+for (const r of ROOMS){
+  const g = new THREE.ShapeGeometry(shapeOf(r.p)); g.rotateX(-PI / 2);
+  const f = new THREE.Mesh(g, FLOOR[r.f]); f.receiveShadow = true; floors.add(f);
+  if (r.id !== 'garden'){ const c = new THREE.Mesh(g, M.ceil); c.position.y = FULL; ceils.add(c); }
+}
+{
+  const g = new THREE.ExtrudeGeometry(shapeOf(OUTLINE), {depth:0.24, bevelEnabled:false}); g.rotateX(-PI / 2); g.translate(0, -0.245, 0);
+  const s = new THREE.Mesh(g, M.slabBase); s.castShadow = true; s.receiveShadow = true; world.add(s);
+  const gp = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.ShadowMaterial({opacity:0.16})); gp.rotation.x = -PI / 2; gp.position.set(CX, -0.25, CZ); gp.receiveShadow = true; world.add(gp);
+}
+
+/* ---------- walls ---------- */
+const capMats = [M.wall, M.wall, M.cap, M.wall, M.wall, M.wall];
+function wpiece(w, a, b, y0, y1, H, kind){
+  if (y1 - y0 < 0.005 || b - a < 0.005) return;
+  const L = Math.hypot(w.x2 - w.x1, w.z2 - w.z1), ux = (w.x2 - w.x1) / L, uz = (w.z2 - w.z1) / L;
+  const a2 = a - (a <= 0.001 ? w.t / 2 : 0), b2 = b + (b >= L - 0.001 ? w.t / 2 : 0), mid = (a2 + b2) / 2;
+  let mat = y1 >= H - 0.001 ? capMats : M.wall, t = w.t;
+  if (kind === 'glass'){ mat = M.glass; t = 0.03; } else if (kind === 'frost'){ mat = M.frost; t = 0.03; }
+  else if (kind === 'leaf'){ mat = M.door; t = 0.06; } else if (kind === 'post'){ mat = M.metal; t = 0.05; }
+  const me = new THREE.Mesh(UNIT, mat); me.scale.set(b2 - a2, y1 - y0, t);
+  me.position.set(w.x1 + ux * mid, (y0 + y1) / 2, w.z1 + uz * mid); me.rotation.y = -Math.atan2(uz, ux);
+  me.castShadow = kind !== 'glass' && kind !== 'frost'; me.receiveShadow = true; walls.add(me);
+}
+function opening(w, a, b, k, H){
+  const P = (y0, y1, kind) => { if (H > y0) wpiece(w, a, b, y0, Math.min(y1, H), H, kind); };
+  const head = y => P(y, H);
+  if (k === 'door') head(2.15);
+  else if (k === 'open') head(2.4);
+  else if (k === 'entry'){ P(0, 2.15, 'leaf'); head(2.15); }
+  else if (k === 'win'){ P(0, 0.9); P(0.9, 2.35, 'glass'); head(2.35); }
+  else if (k === 'winH'){ P(0, 1.4); P(1.4, 2.2, 'glass'); head(2.2); }
+  else if (k === 'winL'){ P(0, 0.45); P(0.45, 2.4, 'glass'); head(2.4); }
+  else if (k === 'fglass'){ P(0, 0.9); P(0.9, 2.4, 'frost'); head(2.4); }
+  else if (k === 'slide'){ P(0, 2.3, 'glass'); head(2.3); }
+  else if (k === 'enc'){ P(0, 0.9); P(0.9, 2.5, 'glass'); head(2.5); }
+  else if (k === 'rail'){ wpiece(w, a, b, 0, 0.12, 0.12); wpiece(w, a, b, 0.12, 1.1, 9, 'glass'); }
+  else if (k === 'gate'){ wpiece(w, a, a + 0.05, 0, 1.15, 9, 'post'); wpiece(w, b - 0.05, b, 0, 1.15, 9, 'post'); }
+}
+function buildWalls(H){
+  for (const c of [...walls.children]) walls.remove(c);
+  for (const w of WALLS){
+    const L = Math.hypot(w.x2 - w.x1, w.z2 - w.z1); let cur = 0;
+    for (const [a, b, k] of [...w.o].sort((p, q) => p[0] - q[0])){ if (a > cur) wpiece(w, cur, a, 0, H, H); opening(w, a, b, k, H); cur = b; }
+    if (cur < L) wpiece(w, cur, L, 0, H, H);
+  }
+}
+
+/* ---------- furniture ---------- */
+// living: L-shaped modular sofa on the east wall, slab TV wall on the south half of the west wall
+box(0.04, 2.7, 4.4, 'feature', 8.36, 0, 11.5, furn, {tall:true});
+box(0.42, 0.3, 3.0, 'wood', 8.59, 0.15, 11.8); box(0.05, 0.95, 1.7, 'black', 8.42, 1.0, 11.7);
+rug(11.0, 11.75, 3.2, 3.6);
+sofa(12.94, 11.7, Wd, 3.3, 1.0); sofa(11.67, 10.52, 0, 1.54, 0.95, 'fabric', 'fabric', false);
+box(1.0, 0.28, 0.5, 'woodDark', 11.3, 0, 11.85); box(1.3, 0.05, 0.75, 'slab', 11.3, 0.28, 11.85);
+cyl(0.28, 0.28, 0.36, 'metal', 10.75, 0, 12.75, furn, {seg:32}); cyl(0.33, 0.33, 0.03, 'slab', 10.75, 0.36, 12.75);
+armchair(9.95, 13.05, 2.36);
+arcLamp(13.15, 13.58, 11.4, 11.9);
+box(0.38, 0.78, 1.4, 'wood', 13.24, 0, 9.1); box(0.4, 0.02, 1.42, 'slab', 13.24, 0.78, 9.1);
+cyl(0.07, 0.09, 0.3, 'pot', 13.24, 0.8, 8.75); ball(0.14, 'plant2', 13.24, 1.2, 8.75);
+art(13.42, 9.1, Wd, 1.0, 0.7, 1.35, 1); art(13.42, 11.7, Wd, 1.8, 0.8, 1.45, 0);
+plant(8.7, 9.65, 1.1);
+track(10.3, 10.8, 5.0); track(12.0, 10.8, 5.0);
+// foyer
+box(1.11, 2.4, 0.38, 'cabinet', 14.1, 0, 6.11, furn, {tall:true}); box(1.05, 0.03, 0.3, 'lamp', 14.1, 1.0, 6.15, furn, {cast:false});
+box(1.07, 0.4, 0.02, 'gap', 14.1, 1.03, 5.96, furn, {cast:false});
+rug(14.2, 7.45, 0.9, 1.1, 'accent');
+// dining: slab table on two panel legs, leather chairs
+{ const g = G(10.2, 4.15, E); box(2.4, 0.05, 1.0, 'slab', 0, 0.7, 0, g); box(0.07, 0.7, 0.78, 'woodDark', -0.85, 0, 0, g); box(0.07, 0.7, 0.78, 'woodDark', 0.85, 0, 0, g); }
+for (const z of [3.4, 4.15, 4.9]){ chair(9.33, z, E); chair(11.07, z, Wd); }
+chair(10.2, 2.6, 0); chair(10.2, 5.7, N);
+box(0.45, 0.9, 2.8, 'wood', 8.57, 0, 3.65); box(0.47, 0.03, 2.82, 'slab', 8.57, 0.9, 3.65);
+box(0.02, 0.5, 2.8, 'lamp', 8.36, 0.93, 3.65, furn, {cast:false}); box(0.42, 1.0, 2.8, 'smoke', 8.56, 1.43, 3.65);
+box(0.04, 0.04, 1.8, 'woodDark', 10.2, 1.95, 4.15); box(0.03, 0.015, 1.7, 'lamp', 10.2, 1.935, 4.15, furn, {cast:false});
+cyl(0.004, 0.004, 0.8, 'woodDark', 10.2, 1.99, 3.5); cyl(0.004, 0.004, 0.8, 'woodDark', 10.2, 1.99, 4.8);
+plant(11.75, 2.4, 1.2); art(12.01, 4.1, Wd, 1.2, 0.9, 1.35, 2);
+cyl(0.09, 0.07, 0.22, 'pot', 10.2, 0.75, 4.15); ball(0.12, 'plant2', 10.2, 1.05, 4.15);
+// kitchen
+box(2.5, 0.85, 0.6, 'cabinet', 13.43, 0, 0.4); box(2.52, 0.04, 0.62, 'slab', 13.43, 0.85, 0.41); box(0.7, 0.02, 0.42, 'steel', 13.3, 0.885, 0.38, furn, {cast:false});
+cyl(0.015, 0.015, 0.3, 'steel', 13.3, 0.89, 0.18);
+box(0.6, 0.85, 4.0, 'cabinet', 14.38, 0, 2.7); box(0.62, 0.04, 4.02, 'slab', 14.37, 0.85, 2.7); box(0.5, 0.015, 0.75, 'black', 14.36, 0.89, 2.7, furn, {cast:false});
+box(0.5, 0.45, 0.9, 'steel', 14.43, 1.75, 2.7); box(0.35, 0.75, 1.5, 'cabinet', 14.5, 1.55, 1.35); box(0.35, 0.75, 1.5, 'cabinet', 14.5, 1.55, 4.05);
+box(0.7, 1.85, 0.92, 'steel', 12.53, 0, 1.46, furn, {tall:true}); box(0.6, 2.3, 1.6, 'cabinet', 12.48, 0, 2.75, furn, {tall:true});
+box(0.02, 0.45, 0.58, 'black', 12.79, 0.75, 2.35, furn, {cast:false}); box(0.02, 0.45, 0.58, 'black', 12.79, 0.75, 3.15, furn, {cast:false});
+// balcony 1 (laundry)
+box(0.6, 0.85, 0.6, 'white', 8.75, 0, 1.05); box(0.6, 0.85, 0.6, 'white', 8.75, 0.86, 1.05);
+box(0.8, 0.85, 0.6, 'cabinet', 9.5, 0, 1.05); box(0.82, 0.04, 0.62, 'slab', 9.5, 0.85, 1.05);
+box(1.0, 2.2, 0.5, 'cabinet', 10.45, 0, 1.0, furn, {tall:true});
+box(2.0, 0.03, 0.03, 'steel', 10.6, 2.45, 1.15); box(2.0, 0.03, 0.03, 'steel', 10.6, 2.45, 1.45);
+plant(11.65, 1.45, 0.85);
+// balcony 2 (leisure) with a gate to the garden on its west side
+rug(10.85, 15.05, 2.4, 1.9, 'rug2');
+lounger(10.3, 15.15, 0); lounger(11.4, 15.15, 0); cyl(0.22, 0.22, 0.45, 'metal', 10.85, 0, 14.45);
+box(3.0, 0.45, 0.4, 'pot', 11.75, 0, 15.93); for (let i = 0; i < 7; i++) ball(0.2 + rnd() * 0.08, i % 2 ? 'plant' : 'plant2', 10.4 + i * 0.45, 0.6, 15.93);
+plant(13.1, 14.35, 1.5); plant(8.7, 14.1, 0.9);
+// garden
+box(2.4, 0.1, 1.6, 'deck', 5.5, 0, 13.82);
+cyl(0.06, 0.06, 0.64, 'metal', 5.5, 0.1, 13.82); cyl(0.5, 0.5, 0.03, 'slab', 5.5, 0.74, 13.82);
+chair(4.85, 13.82, E, 'fabric', 0.1); chair(6.15, 13.82, Wd, 'fabric', 0.1); chair(5.5, 14.45, N, 'fabric', 0.1);
+cyl(0.07, 0.1, 1.7, 'woodDark', 7.45, 0, 15.35); ball(0.72, 'plant', 7.45, 2.1, 15.35); ball(0.5, 'plant2', 7.0, 1.78, 15.0); ball(0.45, 'plant', 7.85, 1.72, 15.65);
+for (let i = 0; i < 6; i++) ball(0.26 + rnd() * 0.08, i % 2 ? 'plant2' : 'plant', 4.5 + i * 0.42, 0.25, 15.95);
+for (let i = 0; i < 3; i++) ball(0.26, 'plant2', 4.45, 0.25, 14.95 + i * 0.4);
+for (let i = 0; i < 5; i++) ball(0.09, 'flower', 6.95 + (i % 3) * 0.22, 0.12, 14.1 + (i >> 1) * 0.25);
+box(0.45, 0.03, 0.35, 'slab', 7.6, 0, 14.6, furn, {cast:false}); box(0.45, 0.03, 0.35, 'slab', 7.95, 0, 15.0, furn, {cast:false});
+cyl(0.04, 0.05, 0.3, 'lamp', 4.5, 0, 13.2); cyl(0.04, 0.05, 0.3, 'lamp', 8.0, 0, 13.3);
+// open foyer of the living room (former study), layered: walnut grille on the living side, dark stone floor with metal inlay,
+// lowered ceiling with cove light, end wall of walnut panel + backlit stone + floating console
+for (let z = 6.62; z <= 7.63; z += 0.1) box(0.05, 2.4, 0.04, 'wood', 8.28, 0, z, furn, {tall:true});
+box(0.07, 0.04, 1.1, 'wood', 8.28, 0, 7.12);
+box(0.02, 0.004, 2.5, 'metal', 8.24, 0, 7.85, furn, {cast:false}); box(1.95, 0.004, 0.02, 'metal', 7.2, 0, 6.44, furn, {cast:false});
+box(0.04, 2.55, 2.6, 'wood', 6.14, 0, 7.76, furn, {tall:true});
+box(0.03, 2.1, 1.5, 'feature', 6.175, 0.2, 7.76, furn, {tall:true});
+box(0.02, 0.02, 1.5, 'lamp', 6.19, 2.3, 7.76, furn, {cast:false}); box(0.02, 2.1, 0.02, 'lamp', 6.19, 0.2, 7.0, furn, {tall:true, cast:false}); box(0.02, 2.1, 0.02, 'lamp', 6.19, 0.2, 8.52, furn, {tall:true, cast:false});
+box(0.36, 0.3, 1.4, 'woodDark', 6.37, 0.5, 7.76); box(0.38, 0.02, 1.42, 'slab', 6.37, 0.8, 7.76); box(0.3, 0.01, 1.3, 'lamp', 6.37, 0.49, 7.76, furn, {cast:false});
+cyl(0.09, 0.12, 0.42, 'pot', 6.37, 0.82, 7.4); ball(0.15, 'plant2', 6.37, 1.36, 7.4);
+cyl(0.05, 0.07, 0.04, 'metal', 6.37, 0.82, 8.15); ball(0.12, 'woodDark', 6.37, 0.98, 8.15);
+cyl(0.75, 0.75, 0.012, 'rug2', 7.3, 0.003, 7.85, furn, {cast:false}); plant(6.45, 8.85, 1.0);
+cyl(0.22, 0.3, 0.16, 'lamp', 7.3, 2.05, 7.85); cyl(0.004, 0.004, 0.5, 'woodDark', 7.3, 2.21, 7.85);
+box(2.16, 0.2, 2.66, 'wall', 7.17, 2.58, 7.76, ceils, {cast:false});
+box(2.0, 0.02, 0.03, 'lamp', 7.17, 2.57, 6.5, ceils, {cast:false}); box(2.0, 0.02, 0.03, 'lamp', 7.17, 2.57, 9.02, ceils, {cast:false});
+// garden bedroom (south part of 次卧4, door off the living-room foyer)
+wardrobe(5.7, 9.48, 0, 2.8);
+box(0.04, 2.6, 2.9, 'wood', 4.28, 0, 11.25, furn, {tall:true});
+bed(5.47, 11.25, E, 1.8, 2.05);
+night(4.65, 10.05, E); night(4.65, 12.45, E);
+rug(5.9, 11.25, 2.4, 2.8);
+box(0.4, 0.4, 1.6, 'wood', 8.0, 0.25, 11.25); box(0.05, 0.75, 1.3, 'black', 8.19, 1.0, 11.25);
+armchair(7.5, 12.48, -2.24);
+// master suite
+box(0.05, 2.6, 3.6, 'wood', 0.125, 0, 11.5, furn, {tall:true});
+bed(1.32, 11.5, E, 1.8, 2.05);
+night(0.5, 10.05, E); night(0.5, 12.95, E);
+rug(2.1, 11.5, 2.6, 3.0);
+box(0.4, 0.4, 1.8, 'wood', 3.92, 0.25, 11.5); box(0.05, 0.8, 1.4, 'black', 4.11, 1.05, 11.5);
+box(3.9, 0.45, 0.58, 'slab', 2.1, 0, 14.03); box(3.7, 0.08, 0.5, 'fabric', 2.1, 0.45, 14.05);
+box(0.45, 0.35, 0.12, 'pillow', 0.6, 0.53, 14.22); box(0.45, 0.35, 0.12, 'leather', 1.15, 0.53, 14.22);
+armchair(3.45, 12.95, -2.36); floorLamp(0.4, 13.45);
+art(2.62, 8.4, E, 0.7, 0.9, 1.3, 1);
+track(1.9, 11.5, 3.0);
+// closet: smoked-glass doors
+wardrobe(5.7, 7.76, Wd, 2.6, 2.4, 0.6, true); wardrobe(4.83, 6.76, 0, 1.14, 2.4, 0.6, true); wardrobe(4.83, 8.76, N, 1.14, 2.4, 0.6, true);
+cyl(0.25, 0.25, 0.42, 'leather', 4.85, 0, 7.76);
+// master bath
+box(0.78, 0.56, 1.7, 'white', 0.5, 0, 6.26); box(0.62, 0.008, 1.52, 'water', 0.5, 0.56, 6.26, furn, {cast:false});
+box(1.0, 0.04, 1.08, 'slab', 1.98, 0, 5.9); box(0.012, 2.0, 1.08, 'glass', 1.48, 0.04, 5.9, furn, {tall:true, cast:false}); box(0.6, 2.0, 0.012, 'glass', 1.78, 0.04, 6.44, furn, {tall:true, cast:false});
+cyl(0.12, 0.12, 0.02, 'steel', 2.0, 2.1, 5.85);
+vanity(0.35, 8.2, E, 1.5); toilet(1.75, 8.9, N);
+plant(1.2, 9.0, 0.4);
+// kids room
+bed(1.25, 3.95, E, 1.2, 2.0, 'kid1', 0.1);
+table(1.35, 1.82, 0, 1.6, 0.6, 0.75); chair(1.35, 2.5, N, 'kid2');
+wardrobe(3.34, 2.75, Wd, 2.3, 2.3);
+cyl(0.72, 0.72, 0.012, 'kid1', 2.45, 0.003, 2.9, furn, {cast:false}); box(0.6, 0.4, 0.4, 'kid2', 0.5, 0, 4.95);
+art(0.11, 2.55, E, 0.6, 0.6, 1.35, 1);
+// small lounge (was 次卧2): sofa on the west wall, TV on the east wall, glass sliding wall to the corridor
+sofa(4.25, 3.25, E, 2.2, 0.95);
+rug(5.05, 3.25, 2.1, 2.5);
+cyl(0.32, 0.32, 0.36, 'woodDark', 5.3, 0, 3.25); cyl(0.38, 0.38, 0.03, 'slab', 5.3, 0.36, 3.25);
+box(0.38, 0.3, 1.6, 'wood', 6.19, 0.15, 3.25); box(0.04, 0.75, 1.3, 'black', 6.37, 1.0, 3.25);
+armchair(5.85, 1.98, -0.6); floorLamp(4.0, 1.8);
+art(3.77, 3.25, E, 1.2, 0.7, 1.45, 1); plant(6.15, 4.85, 0.8);
+// public bath
+box(1.69, 0.03, 0.95, 'slab', 7.355, 0, 2.56); box(1.1, 2.0, 0.012, 'glass', 7.65, 0.03, 3.03, furn, {tall:true, cast:false});
+toilet(7.87, 3.85, Wd); vanity(6.76, 4.4, E, 0.9);
+// elder room
+box(0.04, 2.6, 2.8, 'feature', 13.58, 0, 11.3, furn, {tall:true});
+bed(14.77, 11.3, E, 1.8, 2.05);
+night(13.95, 9.95, E); night(13.95, 12.65, E);
+rug(15.15, 11.3, 2.4, 2.9);
+wardrobe(15.75, 8.8, 0, 2.0);
+table(18.18, 9.3, Wd, 1.1, 0.5, 0.75); chair(17.6, 9.3, E); box(0.02, 0.7, 0.5, 'mirror', 18.43, 1.1, 9.3, furn, {hi:true, cast:false});
+box(0.4, 0.45, 1.5, 'wood', 16.54, 0.25, 11.3); box(0.05, 0.75, 1.3, 'black', 16.73, 1.0, 11.3);
+armchair(16.25, 13.25, -2.52); cyl(0.2, 0.2, 0.5, 'wood', 15.55, 0, 13.4);
+// elder bath
+box(1.55, 0.03, 0.9, 'slab', 17.665, 0, 12.37); box(1.0, 2.0, 0.012, 'glass', 17.94, 0.03, 11.92, furn, {tall:true, cast:false});
+box(0.4, 0.04, 0.35, 'wood', 18.2, 0.45, 12.6); box(0.6, 0.03, 0.03, 'steel', 17.5, 0.85, 12.8); box(0.03, 0.03, 0.6, 'steel', 16.9, 0.72, 11.6);
+toilet(17.22, 11.3, E); vanity(18.19, 10.85, Wd, 0.8);
+// corridor
+art(2.62, 5.85, E, 0.8, 0.9, 1.25, 2);
+
+/* ---------- cut / full walls ---------- */
+let cut = true, walk = false, cutPrev = true;
+function applyCut(){
+  const H = cut ? CUT : FULL;
+  for (const me of hiList) me.visible = !cut;
+  for (const me of tallList){ const {y, h} = me.userData, nh = cut ? Math.min(h, CUT - y) : h; me.scale.y = nh; me.position.y = y + nh / 2; }
+  buildWalls(H); ceils.visible = walk;
+  renderer.shadowMap.needsUpdate = true; dirty = true;
+  const b = $('#wallBtn'); b.setAttribute('aria-pressed', !cut); b.disabled = walk;
+}
+
+/* ---------- palette ---------- */
+function applyStyle(k){
+  const s = STYLES[k] || STYLES.mini;
+  for (const key in s) if (M[key] && typeof s[key] === 'string' && s[key][0] === '#') M[key].color.set(s[key]);
+  for (const b of document.querySelectorAll('#styles button')) b.setAttribute('aria-pressed', b.dataset.s === k);
+  $('#matTitle').textContent = '配色：' + s.name; $('#matDesc').textContent = s.desc;
+  $('#sw').innerHTML = SW.map(([key, l]) => `<div class="sw"><i style="background:${s[key]}"></i>${l}</div>`).join('');
+  $('#matList').innerHTML = s.items.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  try { localStorage.setItem('house-style-it', k); } catch (e) {}
+  dirty = true;
+}
+
+/* ---------- labels, chips, card ---------- */
+const labelsEl = $('#labels'), chipsEl = $('#chips'), card = $('#card');
+for (const r of ROOMS){ const b = document.createElement('button'); b.className = 'lbl' + (r.small ? ' sm' : '') + (r.chg ? ' new' : ''); b.textContent = r.n; b.addEventListener('click', () => select(r.id)); labelsEl.appendChild(b); r.el = b; }
+chipsEl.innerHTML = '<button data-id="all">全屋</button>' + ROOMS.map(r => `<button data-id="${r.id}"${r.chg ? ' class="new"' : ''}>${r.n}</button>`).join('');
+chipsEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) select(b.dataset.id === 'all' ? null : b.dataset.id); });
+function renderCard(r){
+  const d = r || OVERVIEW;
+  card.innerHTML = `<h2>${d.n}<span class="ar">${d.a}㎡</span>${r && r.chg ? '<span class="tag">本次改动</span>' : ''}</h2><p class="m">${r ? '原户型：' + r.o + ' · ' : ''}${d.use}</p><ul>${d.pts.map(t => `<li>${t}</li>`).join('')}</ul>` + (r && r.eye ? '<button class="go" id="goWalk">进入人视角看看</button>' : '');
+}
+card.addEventListener('click', e => { if (e.target.id === 'goWalk' && cur) enterWalk(cur); });
+const v3 = new THREE.Vector3();
+function placeLabels(){
+  const w = stage.clientWidth, h = stage.clientHeight, far = camera.position.distanceTo(controls.target) > 24;
+  for (const r of ROOMS){
+    if (walk){ r.el.style.display = 'none'; continue; }
+    v3.set(r.lp[0], cut ? 0.9 : 1.2, r.lp[1]).project(camera);
+    const show = v3.z < 1 && Math.abs(v3.x) < 1.05 && Math.abs(v3.y) < 1.05 && (!(r.small && far) || r === cur);
+    r.el.style.display = show ? '' : 'none';
+    if (show) r.el.style.transform = `translate(${(v3.x * .5 + .5) * w}px,${(-v3.y * .5 + .5) * h}px) translate(-50%,-50%)`;
+  }
+}
+
+/* ---------- highlight ---------- */
+const hlMat = new THREE.MeshBasicMaterial({color:'#d4412b', transparent:true, opacity:0.07, depthWrite:false});
+const hlLine = new THREE.LineBasicMaterial({color:'#d4412b'});
+let hlFill = null, hlEdge = null;
+function highlight(r){
+  for (const o of [hlFill, hlEdge]) if (o){ world.remove(o); o.geometry.dispose(); }
+  hlFill = hlEdge = null; if (!r) return;
+  const g = new THREE.ShapeGeometry(shapeOf(r.p)); g.rotateX(-PI / 2); hlFill = new THREE.Mesh(g, hlMat); hlFill.position.y = 0.02; hlFill.renderOrder = 2;
+  hlEdge = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(r.p.map(([x, z]) => new THREE.Vector3(x, 0.03, z))), hlLine);
+  world.add(hlFill, hlEdge);
+}
+
+/* ---------- camera moves ---------- */
+let tw = null, dirty = true, cur = null;
+function flyTo(p, t, fov, ms, done){
+  if (reduce) ms = 0;
+  tw = {p0:camera.position.clone(), t0:controls.target.clone(), f0:camera.fov, p1:p, t1:t, f1:fov, s:performance.now(), ms, done};
+}
+function stepTween(now){
+  const k = tw.ms ? Math.min(1, (now - tw.s) / tw.ms) : 1, e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+  camera.position.lerpVectors(tw.p0, tw.p1, e); controls.target.lerpVectors(tw.t0, tw.t1, e);
+  camera.fov = tw.f0 + (tw.f1 - tw.f0) * e; camera.updateProjectionMatrix(); camera.lookAt(controls.target);
+  if (k === 1){ const d = tw.done; tw = null; if (d) d(); controls.update(); }
+  dirty = true;
+}
+const DIR = new THREE.Vector3(0.22, 1, 0.68).normalize();
+function bird(r, ms = 900){
+  let x0 = 0, x1 = 18.54, z0 = 0, z1 = 16.22;
+  if (r){ const xs = r.p.map(p => p[0]), zs = r.p.map(p => p[1]); x0 = Math.min(...xs); x1 = Math.max(...xs); z0 = Math.min(...zs); z1 = Math.max(...zs); }
+  const w = x1 - x0, d = z1 - z0, tf = Math.tan(THREE.MathUtils.degToRad(FOV_B / 2)), a = camera.aspect;
+  const t = new THREE.Vector3((x0 + x1) / 2, r ? 0.5 : 0, (z0 + z1) / 2 + (r ? 0.2 : 0.5));
+  let dist = Math.max((w / 2) / (tf * a), (d * 0.48) / tf) * (r ? 1.35 : 1.06);
+  if (r) dist = Math.max(dist, 7);
+  flyTo(t.clone().addScaledVector(DIR, dist), t, FOV_B, ms);
+}
+function setControls(){
+  controls.enableZoom = !walk; controls.enablePan = !walk;
+  controls.rotateSpeed = walk ? -0.32 : 0.9;
+  controls.minDistance = walk ? 0.01 : 2.5; controls.maxDistance = walk ? 1 : 80;
+  controls.minPolarAngle = walk ? PI * 0.3 : 0; controls.maxPolarAngle = walk ? PI * 0.72 : PI * 0.46;
+  $('#walkbar').hidden = !walk; $('#hint').parentElement.style.display = walk ? 'none' : '';
+}
+function enterWalk(r){
+  if (!r || !r.eye) return;
+  if (!walk){ cutPrev = cut; walk = true; cut = false; applyCut(); }
+  ceils.visible = true; setControls(); highlight(null);
+  const [px, pz, lx, lz, ly = 1.0] = r.eye, p = new THREE.Vector3(px, 1.55, pz), l = new THREE.Vector3(lx, ly, lz);
+  const t = p.clone().add(l.sub(p).normalize().multiplyScalar(0.1));
+  $('#walkName').textContent = r.n + ' · 拖动环视';
+  flyTo(p, t, camera.aspect < 1 ? 84 : FOV_W, 1200);
+}
+function exitWalk(){
+  if (!walk) return; walk = false; cut = cutPrev; applyCut(); setControls(); highlight(cur); bird(cur);
+}
+function select(id){
+  cur = id ? ROOMS.find(r => r.id === id) : null;
+  renderCard(cur);
+  for (const b of chipsEl.children){
+    const on = b.dataset.id === (id || 'all'); b.setAttribute('aria-pressed', on);
+    if (on) chipsEl.scrollTo({left:b.offsetLeft - chipsEl.clientWidth / 2 + b.offsetWidth / 2, behavior:reduce ? 'auto' : 'smooth'});
+  }
+  for (const r of ROOMS) r.el.classList.toggle('on', r === cur);
+  if (walk){ if (cur && cur.eye){ enterWalk(cur); return; } walk = false; cut = cutPrev; applyCut(); setControls(); }
+  highlight(cur); bird(cur); dirty = true;
+}
+
+/* ---------- picking ---------- */
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let down = null;
+const visibleChain = o => { while (o){ if (!o.visible) return false; o = o.parent; } return true; };
+function pip(x, z, p){ let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++){ const [xi, zi] = p[i], [xj, zj] = p[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; }
+const cv = renderer.domElement;
+cv.addEventListener('pointerdown', e => { down = {x:e.clientX, y:e.clientY, t:performance.now()}; });
+cv.addEventListener('pointerup', e => {
+  if (!down || walk) return; const dx = e.clientX - down.x, dy = e.clientY - down.y;
+  if (dx * dx + dy * dy > 64 || performance.now() - down.t > 500) return;
+  const rc = cv.getBoundingClientRect(); ndc.set((e.clientX - rc.left) / rc.width * 2 - 1, -((e.clientY - rc.top) / rc.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  for (const h of ray.intersectObjects([furn, floors], true)){
+    if (!visibleChain(h.object)) continue;
+    const r = ROOMS.find(q => pip(h.point.x, h.point.z, q.p)); if (r){ select(r.id); return; }
+  }
+});
+
+/* ---------- ui wiring ---------- */
+$('#styles').addEventListener('click', e => { const b = e.target.closest('button'); if (b) applyStyle(b.dataset.s); });
+$('#wallBtn').addEventListener('click', () => { if (walk) return; cut = !cut; applyCut(); });
+$('#exitWalk').addEventListener('click', exitWalk);
+controls.addEventListener('change', () => { dirty = true; });
+function resize(){ const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); dirty = true; }
+const ro = new ResizeObserver(resize); ro.observe(stage);
+
+/* ---------- start ---------- */
+resize();
+let st = 'mini'; try { st = localStorage.getItem('house-style-it') || 'mini'; } catch (e) {}
+applyStyle(STYLES[st] ? st : 'mini'); applyCut(); setControls(); renderCard(null);
+for (const b of chipsEl.children) b.setAttribute('aria-pressed', b.dataset.id === 'all');
+bird(null, 0);
+let first = true;
+function loop(now){
+  requestAnimationFrame(loop);
+  if (tw) stepTween(now); else if (controls.update()) dirty = true;
+  if (dirty){ renderer.render(scene, camera); placeLabels(); dirty = false; if (first){ first = false; $('#loading').remove(); window.__3d = true; } }
+}
+requestAnimationFrame(loop);
+window.__api = {select, enterWalk:id => enterWalk(ROOMS.find(r => r.id === id)), exitWalk, applyStyle, toggleWalls:() => { cut = !cut; applyCut(); }};
+}
+</script>
+</body>
+</html>
