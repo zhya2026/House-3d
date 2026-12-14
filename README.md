@@ -1,7 +1,7 @@
 # 266㎡ 大平层意式装修方案（3D）
 
-**在线浏览：<https://zhya2001.github.io/House-3d/>**
-（需要先在仓库 Settings → Pages 里开启，见下方说明；如果以后修改了 GitHub 用户名，地址里的 `zhya2001` 要换成新用户名）
+**在线浏览：<https://zhya2026.github.io/House-3d/>**
+（需要先在仓库 Settings → Pages 里开启，见下方说明；如果以后修改了 GitHub 用户名，地址里的 `zhya2026` 要换成新用户名）
 
 按户型图尺寸 1:1 搭建的交互式 3D 装修方案，单个 `index.html` 文件，也可以下载后用浏览器直接打开。
 
